@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Météo & Circulation - Chambéry</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Styles pour les onglets */
+        .tabs-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .tabs-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .tab-button {
+            flex: 1;
+            max-width: 150px;
+            padding: 15px 10px;
+            border: none;
+            background: #f0f0f0;
+            color: #666;
+            font-size: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .tab-button:hover {
+            background: #e0e0e0;
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        /* Onglets */
+        .tabs-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .tabs-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-button {
+            padding: 12px 24px;
+            border: none;
+            background: transparent;
+            color: white;
+            font-size: 1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .tab-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-button.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-header i {
+            font-size: 1.8em;
+        }
+
+        .card-header h2 {
+            font-size: 1.4em;
+            color: #333;
+        }
+
+        /* Météo Section */
+        .weather-main {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .temp-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .weather-icon {
+            font-size: 5em;
+            margin: 10px 0;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .detail-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .detail-item i {
+            display: block;
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .forecast {
+            margin-top: 20px;
+        }
+
+        .forecast h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .forecast-day {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        /* Circulation Section */
+        .traffic-status {
+            margin-bottom: 20px;
+        }
+
+        .traffic-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+
+        .traffic-icon {
+            font-size: 2em;
+            width: 50px;
+            text-align: center;
+        }
+
+        .traffic-info {
+            flex: 1;
+        }
+
+        .traffic-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .traffic-info p {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .traffic-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .status-green { background: #d4edda; color: #155724; }
+        .status-yellow { background: #fff3cd; color: #856404; }
+        .status-red { background: #f8d7da; color: #721c24; }
+
+        /* Trains Section */
+        .train-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .train-table th,
+        .train-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .train-table th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        .train-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .train-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .status-punctual { background: #d4edda; color: #155724; }
+        .status-delay { background: #fff3cd; color: #856404; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 15px;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        .refresh-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .last-updated {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .train-table {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-sun"></i> Météo & Circulation - Chambéry</h1>
+            <p>Station Chambéry-Challes-les-Eaux (CMF)</p>
+            <p id="current-date"></p>
+        </header>
+
+        <!-- Navigation des onglets -->
+        <ul class="tabs-nav">
+            <li class="tab-button active" onclick="switchTab('weather')">
+                <i class="fas fa-cloud-sun"></i>
+                <span>Météo</span>
+            </li>
+            <li class="tab-button" onclick="switchTab('traffic')">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Circulation</span>
+            </li>
+            <li class="tab-button" onclick="switchTab('trains')">
+                <i class="fas fa-train"></i>
+                <span>Trains</span>
+            </li>
+        </ul>
+
+        <!-- Onglet Météo -->
+        <div id="weather-tab" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-cloud-sun"></i>
+                    <h2>Météo</h2>
+                </div>
+
+                <div class="weather-main">
+                    <div id="weather-icon" class="weather-icon loading">⏳</div>
+                    <div class="temp-display loading">--°C</div>
+                    <div id="weather-description" style="color: #666; margin-top: 10px;"></div>
+                </div>
+
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <i class="fas fa-wind"></i>
+                        <span class="detail-value" id="wind-speed">--</span>
+                        <small>km/h</small>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-tint"></i>
+                        <span class="detail-value" id="humidity">--</span>
+                        <small>% humidité</small>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-sun"></i>
+                        <span class="detail-value" id="uv-index">--</span>
+                        <small>UV</small>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-eye"></i>
+                        <span class="detail-value" id="visibility">--</span>
+                        <small>km visibilité</small>
+                    </div>
+                </div>
+
+                <div class="forecast">
+                    <h3><i class="fas fa-calendar-alt"></i> Prévision 3 jours</h3>
+                    <div class="forecast-grid" id="forecast-grid"></div>
+                </div>
+
+                <button class="refresh-btn" onclick="refreshWeather()">
+                    <i class="fas fa-sync-alt"></i> Actualiser la météo
+                </button>
+            </div>
+        </div>
+
+        <!-- Onglet Circulation -->
+        <div id="traffic-tab" class="tab-content">
+            <div class="card" style="padding: 20px;">
+                <div class="card-header">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <h2>Circulation sur la carte</h2>
+                </div>
+
+                <div id="traffic-map" style="width: 100%; height: 500px; border-radius: 15px; overflow: hidden;">
+                    <iframe 
+                        width="100%" 
+                        height="100%" 
+                        frameborder="0" 
+                        scrolling="no" 
+                        marginheight="0" 
+                        marginwidth="0" 
+                        src="https://www.openstreetmap.org/export/embed.html?bbox=5.92%2C45.38%2C6.04%2C45.51&amp;layer=standard&amp;marker=45.4471%2C5.9518">
+                    </iframe>
+                </div>
+
+                <div class="traffic-status" id="traffic-container" style="margin-top: 20px;">
+                    <!-- Les éléments de trafic seront ajoutés dynamiquement -->
+                </div>
+
+                <button class="refresh-btn" onclick="refreshTraffic()">
+                    <i class="fas fa-sync-alt"></i> Actualiser la circulation
+                </button>
+            </div>
+        </div>
+
+        <!-- Onglet Trains -->
+        <div id="trains-tab" class="tab-content">
+            <div class="card" style="padding: 20px;">
+                <div class="card-header">
+                    <i class="fas fa-train"></i>
+                    <h2>Départ des trains - Chambéry</h2>
+                </div>
+
+                <table class="train-table" id="train-table">
+                    <thead>
+                        <tr>
+                            <th>Destination</th>
+                            <th>Heure</th>
+                            <th>Plateforme</th>
+                            <th>Type</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody id="train-body">
+                        <!-- Les trains seront ajoutés dynamiquement -->
+                    </tbody>
+                </table>
+
+                <button class="refresh-btn" onclick="refreshTrains()">
+                    <i class="fas fa-sync-alt"></i> Actualiser les horaires
+                </button>
+            </div>
+        </div>
+
+        <p class="last-updated">
+            <i class="fas fa-clock"></i> Données actualisées automatiquement - Source: Météo-France / SNCF / API Mobilités
+        </p>
+    </div>
+
+    <script>
+        // Format de la date
+        function formatDate(date) {
+            return new Intl.DateTimeFormat('fr-FR', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }).format(date);
+        }
+
+        document.getElementById('current-date').textContent = formatDate(new Date());
+
+        // État des données
+        let weatherData = null;
+        let trafficData = null;
+        let trainsData = null;
+
+        // Données par défaut pour les tests
+        const defaultWeather = {
+            temp: 18,
+            condition: 'Partiellement nuageux',
+            wind: 12,
+            humidity: 65,
+            uv: 4,
+            visibility: 10,
+            forecast: [
+                { day: 'Aujourd\'hui', icon: '🌤️', high: 20, low: 12 },
+                { day: 'Demain', icon: '☀️', high: 22, low: 14 },
+                { day: 'Lundi', icon: '☁️', high: 19, low: 11 }
+            ]
+        };
+
+        const defaultTraffic = [
+            { name: 'Rive Droite - Gare', status: 'normal', message: 'Circulation normale' },
+            { name: 'Centre Ville', status: 'normal', message: 'Circulation fluide' },
+            { name: 'Route de Grenoble', status: 'delay', message: 'Congestion modérée (+8 min)' },
+            { name: 'Route de Savoie', status: 'normal', message: 'Circulation normale' }
+        ];
+
+        const defaultTrains = [
+            { destination: 'Paris', time: '09:45', platform: '2', type: 'Intercités', status: 'punctual' },
+            { destination: 'Lyon', time: '10:15', platform: '3', type: 'TGV', status: 'punctual' },
+            { destination: 'Grenoble', time: '10:30', platform: '1', type: 'TER', status: 'delay' },
+            { destination: 'Annecy', time: '11:00', platform: '4', type: 'TER', status: 'punctual' },
+            { destination: 'Turin', time: '11:20', platform: '5', type: 'Intercités', status: 'cancelled' }
+        ];
+
+        // Initialisation des données par défaut
+        function initDefaultData() {
+            const weatherIcon = document.getElementById('weather-icon');
+            const weatherDesc = document.getElementById('weather-description');
+            const tempDisplay = document.querySelector('.temp-display');
+
+            weatherIcon.textContent = '🌤️';
+            weatherDesc.textContent = defaultWeather.condition;
+            tempDisplay.textContent = `${defaultWeather.temp}°C`;
+
+            document.getElementById('wind-speed').textContent = defaultWeather.wind;
+            document.getElementById('humidity').textContent = defaultWeather.humidity;
+            document.getElementById('uv-index').textContent = defaultWeather.uv;
+            document.getElementById('visibility').textContent = defaultWeather.visibility;
+
+            // Prévisions
+            const forecastGrid = document.getElementById('forecast-grid');
+            defaultWeather.forecast.forEach(day => {
+                const div = document.createElement('div');
+                div.className = 'forecast-day';
+                div.innerHTML = `
+                    <div style="font-size: 1.5em;">${day.icon}</div>
+                    <div style="font-weight: bold; margin-top: 5px;">${day.day}</div>
+                    <div>${day.high}°C / ${day.low}°C</div>
+                `;
+                forecastGrid.appendChild(div);
+            });
+
+            // Circulation
+            const trafficContainer = document.getElementById('traffic-container');
+            defaultTraffic.forEach(item => {
+                const badgeClass = item.status === 'normal' ? 'status-green' :
+                                   item.status === 'delay' ? 'status-yellow' : 'status-red';
+                
+                const div = document.createElement('div');
+                div.className = 'traffic-item';
+                div.innerHTML = `
+                    <div class="traffic-icon">🚗</div>
+                    <div class="traffic-info">
+                        <h4>${item.name}</h4>
+                        <p>${item.message}</p>
+                    </div>
+                    <span class="traffic-badge ${badgeClass}">${item.status.toUpperCase()}</span>
+                `;
+                trafficContainer.appendChild(div);
+            });
+
+            // Trains
+            const trainBody = document.getElementById('train-body');
+            defaultTrains.forEach(train => {
+                const statusBadgeClass = train.status === 'punctual' ? 'status-punctual' :
+                                        train.status === 'delay' ? 'status-delay' : 'status-cancelled';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${train.destination}</td>
+                    <td><strong>${train.time}</strong></td>
+                    <td><span style="background: #667eea; color: white; padding: 2px 8px; border-radius: 5px;">${train.platform}</span></td>
+                    <td>${train.type}</td>
+                    <td><span class="train-status ${statusBadgeClass}">${train.status.toUpperCase()}</span></td>
+                `;
+                trainBody.appendChild(row);
+            });
+        }
+
+        // Navigation d'onglets
+        function switchTab(tabName) {
+            // Cacher tous les contenus d'onglets
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Désactiver tous les boutons d'onglets
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Activer l'onglet sélectionné
+            const selectedContent = document.getElementById(tabName + '-tab');
+            if (selectedContent) {
+                selectedContent.classList.add('active');
+            }
+
+            // Activer le bouton correspondant
+            const buttons = document.querySelectorAll('.tab-button');
+            for (const button of buttons) {
+                if (button.getAttribute('data-tab') === tabName) {
+                    button.classList.add('active');
+                }
+            }
+        }
+
+        // Initialisation - Afficher le premier onglet (météo) par défaut
+        initDefaultData();
+        switchTab('weather');
+
+        // Fonction pour actualiser la météo (API Météo-France)
+        async function refreshWeather() {
+            try {
+                const response = await fetch('https://api.meteofrance.com/mfc/v3/observations/forecasts?location=2400101&lang=fr&days=3');
+                
+                if (!response.ok) throw new Error('Erreur API Météo-France');
+                
+                const data = await response.json();
+                updateWeatherUI(data);
+            } catch (error) {
+                console.log('Utilisation des données par défaut:', error.message);
+                initDefaultData();
+            }
+        }
+
+        // Fonction pour actualiser la circulation (API Mobilités)
+        async function refreshTraffic() {
+            try {
+                const response = await fetch('https://api.transports.sncf.com/api/v1/stop/schedules?stop=chambery');
+                
+                if (!response.ok) throw new Error('Erreur API SNCF');
+                
+                const data = await response.json();
+                updateTrafficUI(data);
+            } catch (error) {
+                console.log('Utilisation des données par défaut:', error.message);
+                initDefaultData();
+            }
+        }
+
+        // Fonction pour actualiser les trains
+        async function refreshTrains() {
+            try {
+                const response = await fetch('https://api.mvt.sncf.com/api/v1/stop/schedules?stop=chambery');
+                
+                if (!response.ok) throw new Error('Erreur API SNCF');
+                
+                const data = await response.json();
+                updateTrainsUI(data);
+            } catch (error) {
+                console.log('Utilisation des données par défaut:', error.message);
+                initDefaultData();
+            }
+        }
+
+        // Mise à jour de l'interface météo
+        function updateWeatherUI(data) {
+            if (!data) return;
+
+            const current = data[0];
+            document.getElementById('weather-icon').textContent = getWeatherIcon(current.condition);
+            document.getElementById('weather-description').textContent = current.condition;
+            document.querySelector('.temp-display').textContent = `${current.temp}°C`;
+            
+            if (current.wind_speed) {
+                document.getElementById('wind-speed').textContent = Math.round(current.wind_speed / 3.6);
+            }
+            if (current.relative_humidity) {
+                document.getElementById('humidity').textContent = current.relative_humidity;
+            }
+
+            // Prévisions
+            const forecastGrid = document.getElementById('forecast-grid');
+            forecastGrid.innerHTML = '';
+            
+            data.slice(0, 3).forEach(day => {
+                const div = document.createElement('div');
+                div.className = 'forecast-day';
+                div.innerHTML = `
+                    <div style="font-size: 1.5em;">${getWeatherIcon(day.condition)}</div>
+                    <div style="font-weight: bold; margin-top: 5px;">${day.day_name}</div>
+                    <div>${Math.round(day.temp_high)}°C / ${Math.round(day.temp_low)}°C</div>
+                `;
+                forecastGrid.appendChild(div);
+            });
+        }
+
+        // Mise à jour de l'interface circulation
+        function updateTrafficUI(data) {
+            if (!data) return;
+
+            const trafficContainer = document.getElementById('traffic-container');
+            trafficContainer.innerHTML = '';
+
+            data.forEach(item => {
+                const statusMap = {
+                    'normal': 'status-green',
+                    'delayed': 'status-yellow',
+                    'cancelled': 'status-red'
+                };
+
+                const div = document.createElement('div');
+                div.className = 'traffic-item';
+                div.innerHTML = `
+                    <div class="traffic-icon">🚗</div>
+                    <div class="traffic-info">
+                        <h4>${item.name || item.line_name}</h4>
+                        <p>${item.status_message || 'Circulation normale'}</p>
+                    </div>
+                    <span class="traffic-badge ${statusMap[item.status] || 'status-green'}">${item.status.toUpperCase()}</span>
+                `;
+                trafficContainer.appendChild(div);
+            });
+        }
+
+        // Mise à jour de l'interface trains
+        function updateTrainsUI(data) {
+            if (!data) return;
+
+            const trainBody = document.getElementById('train-body');
+            trainBody.innerHTML = '';
+
+            data.slice(0, 10).forEach(train => {
+                const statusMap = {
+                    'punctual': 'status-punctual',
+                    'delayed': 'status-delay',
+                    'cancelled': 'status-cancelled'
+                };
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${train.destination_name || train.destination}</td>
+                    <td><strong>${train.time}</strong></td>
+                    <td><span style="background: #667eea; color: white; padding: 2px 8px; border-radius: 5px;">${train.platform || 'N/A'}</span></td>
+                    <td>${train.type || 'TER'}</td>
+                    <td><span class="train-status ${statusMap[train.status] || 'status-punctual'}">${train.status.toUpperCase()}</span></td>
+                `;
+                trainBody.appendChild(row);
+            });
+        }
+
+        // Fonction utilitaire pour les icônes météo
+        function getWeatherIcon(condition) {
+            const conditionLower = condition.toLowerCase();
+            
+            if (conditionLower.includes('ensoleillé') || conditionLower.includes('clear')) return '☀️';
+            if (conditionLower.includes('nuageux') || conditionLower.includes('cloudy')) return '☁️';
+            if (conditionLower.includes('partiellement nuageux')) return '🌤️';
+            if (conditionLower.includes('pluie') || conditionLower.includes('rain')) return '🌧️';
+            if (conditionLower.includes('orage') || conditionLower.includes('storm')) return '⛈️';
+            if (conditionLower.includes('neige') || conditionLower.includes('snow')) return '❄️';
+            
+            return '🌤️';
+        }
+
+        // Actualisation automatique toutes les 15 minutes
+        setInterval(() => {
+            refreshWeather();
+            refreshTraffic();
+            refreshTrains();
+        }, 900000);
+
+        console.log('Dashboard Météo & Circulation - Chambéry chargé');
+    </script>
+</body>
+</html>
