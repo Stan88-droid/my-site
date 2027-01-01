@@ -391,6 +391,223 @@
             .train-table {
                 font-size: 0.9em;
             }
+
+            .tab-button span {
+                display: none;
+            }
+
+            .tab-button {
+                padding: 15px 10px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .weather-main {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .temp-display {
+                font-size: 4em;
+            }
+
+            #traffic-map {
+                height: 300px !important;
+            }
+
+            .train-table th,
+            .train-table td {
+                padding: 8px 5px;
+                font-size: 0.85em;
+            }
+
+            .refresh-btn {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+
+            .weather-details {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            /* Ajustements généraux pour mobile */
+            body {
+                padding: 10px;
+            }
+
+            .tabs-container {
+                padding: 15px;
+            }
+
+            .container {
+                max-width: 100%;
+            }
+
+            header {
+                padding: 15px;
+                font-size: 1.1em;
+            }
+
+            .weather-main h2 {
+                font-size: 1.3em;
+            }
+
+            .temp-display {
+                margin-bottom: 10px;
+            }
+
+            .weather-details {
+                gap: 8px;
+            }
+
+            .condition-icon {
+                font-size: 2.5em;
+            }
+
+            .condition-temp {
+                font-size: 1em;
+            }
+
+            .wind-info,
+            .humidity-info,
+            .uv-index,
+            .precip-info {
+                padding: 8px;
+                font-size: 0.9em;
+            }
+        }
+
+        @media (max-width: 576px) {
+            h1 {
+                font-size: 1.3em;
+            }
+
+            .temp-display {
+                font-size: 3em;
+            }
+
+            #traffic-map {
+                height: 250px !important;
+            }
+
+            .forecast-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 5px;
+            }
+
+            .forecast-item h4 {
+                font-size: 0.75em;
+            }
+
+            .forecast-item span {
+                font-size: 0.8em;
+            }
+
+            .train-table th,
+            .train-table td {
+                padding: 6px 3px;
+                font-size: 0.8em;
+            }
+
+            .tab-button {
+                padding: 12px 8px;
+            }
+
+            /* Ajustements supplémentaires pour petits écrans */
+            .weather-main {
+                gap: 5px;
+            }
+
+            .temp-display {
+                font-size: 3.5em;
+            }
+
+            header {
+                padding: 12px;
+                font-size: 1em;
+            }
+
+            .tabs-container {
+                padding: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.2em;
+            }
+
+            #traffic-map {
+                height: 200px !important;
+            }
+
+            .forecast-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .weather-main {
+                gap: 5px;
+            }
+
+            .temp-display {
+                font-size: 3em;
+            }
+
+            .condition-icon {
+                font-size: 2.2em;
+            }
+
+            .wind-info,
+            .humidity-info,
+            .uv-index,
+            .precip-info {
+                padding: 6px 8px;
+                font-size: 0.85em;
+            }
+
+            /* Tableaux de trains optimisés pour mobile */
+            .train-table th,
+            .train-table td {
+                padding: 5px 3px;
+                font-size: 0.75em;
+            }
+
+            .tab-button {
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            h1 {
+                font-size: 1.1em;
+            }
+
+            .temp-display {
+                font-size: 2.5em;
+            }
+
+            #traffic-map {
+                height: 180px !important;
+            }
+
+            .forecast-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            body {
+                padding: 5px;
+            }
+
+            .tabs-container {
+                padding: 10px;
+            }
+
+            header {
+                font-size: 0.95em;
+                padding: 10px;
+            }
         }
     </style>
 </head>
